@@ -33,31 +33,119 @@ const getStoredUserData = () => {
   };
 };
 
-// Initial state
-const initialState = {
-  // Authentication
-  isAuthenticated: false,
-  user: null,
-  token: null,
-  
-  // Shopping Cart
-  cart: [],
-  cartTotal: 0,
-  
-  // UI State
-  loading: true, // Start with loading true to prevent initial render issues
-  error: null,
-  
-  // App Settings
-  theme: 'light',
-  language: 'en',
-  
-  // Sidebar State
-  sidebarCollapsed: false,
-  
-  // Notifications
-  notifications: []
+// Get initial state from localStorage if available
+const getInitialState = () => {
+  // Check if localStorage is available (client-side)
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return {
+      // Authentication
+      isAuthenticated: false,
+      user: null,
+      token: null,
+      
+      // Shopping Cart
+      cart: [],
+      cartTotal: 0,
+      
+      // UI State
+      loading: true,
+      error: null,
+      
+      // App Settings
+      theme: 'light',
+      language: 'en',
+      
+      // Sidebar State
+      sidebarCollapsed: false,
+      
+      // Notifications
+      notifications: []
+    };
+  }
+
+  try {
+    const storedUser = localStorage.getItem('user');
+    const storedToken = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedLanguage = localStorage.getItem('language') || 'en';
+    const savedSidebarState = localStorage.getItem('sidebarCollapsed');
+    
+    let user = null;
+    let isAuthenticated = false;
+    
+    if (storedUser && storedToken) {
+      try {
+        user = JSON.parse(storedUser);
+        isAuthenticated = true;
+      } catch (error) {
+        console.error('Error parsing stored user data:', error);
+      }
+    }
+
+    let sidebarCollapsed = false;
+    if (savedSidebarState !== null) {
+      try {
+        sidebarCollapsed = JSON.parse(savedSidebarState);
+      } catch (error) {
+        console.error('Error parsing saved sidebar state:', error);
+      }
+    }
+
+    return {
+      // Authentication
+      isAuthenticated,
+      user,
+      token: storedToken || null,
+      
+      // Shopping Cart
+      cart: [],
+      cartTotal: 0,
+      
+      // UI State
+      loading: false, // Set to false since we've loaded from localStorage
+      error: null,
+      
+      // App Settings
+      theme: savedTheme,
+      language: savedLanguage,
+      
+      // Sidebar State
+      sidebarCollapsed,
+      
+      // Notifications
+      notifications: []
+    };
+  } catch (error) {
+    console.error('Error loading initial state from localStorage:', error);
+    return {
+      // Authentication
+      isAuthenticated: false,
+      user: null,
+      token: null,
+      
+      // Shopping Cart
+      cart: [],
+      cartTotal: 0,
+      
+      // UI State
+      loading: true,
+      error: null,
+      
+      // App Settings
+      theme: 'light',
+      language: 'en',
+      
+      // Sidebar State
+      sidebarCollapsed: false,
+      
+      // Notifications
+      notifications: []
+    };
+  }
 };
+
+// Initial state
+const initialState = getInitialState();
 
 // Action types
 export const ACTIONS = {
@@ -298,51 +386,40 @@ export const GlobalProvider = ({ children }) => {
     }
   }, [state.sidebarCollapsed]);
 
-  // Load initial data from localStorage (only once)
+  // Verify and restore authentication state on mount (only once)
   useEffect(() => {
     if (typeof window !== 'undefined' && window.localStorage && !isInitialized.current) {
-      // Load user data
+      // Verify stored data is still valid and restore if needed
       const storedUser = localStorage.getItem('user');
       const storedToken = localStorage.getItem('authToken') || localStorage.getItem('token');
       
-      if (storedUser && storedToken) {
+      // If we have stored data but state is not authenticated, restore it
+      if (storedUser && storedToken && !state.isAuthenticated) {
         try {
           const userData = JSON.parse(storedUser);
           dispatch({
             type: ACTIONS.LOGIN_SUCCESS,
             payload: { user: userData, token: storedToken }
           });
-          console.log('User data loaded from localStorage:', userData);
+          console.log('User data restored from localStorage:', userData);
         } catch (error) {
           console.error('Error parsing stored user data:', error);
+          // Clear invalid data
+          localStorage.removeItem('user');
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('token');
         }
       }
       
-      // Load theme and language
-      const savedTheme = localStorage.getItem('theme');
-      const savedLanguage = localStorage.getItem('language');
-      
-      if (savedTheme) {
-        dispatch({ type: ACTIONS.SET_THEME, payload: savedTheme });
-      }
-      
-      if (savedLanguage) {
-        dispatch({ type: ACTIONS.SET_LANGUAGE, payload: savedLanguage });
-      }
-      
-      // Load sidebar state
-      const savedSidebarState = localStorage.getItem('sidebarCollapsed');
-      if (savedSidebarState !== null) {
-        try {
-          const sidebarCollapsed = JSON.parse(savedSidebarState);
-          dispatch({ type: ACTIONS.SET_SIDEBAR_COLLAPSED, payload: sidebarCollapsed });
-        } catch (error) {
-          console.error('Error parsing saved sidebar state:', error);
-        }
+      // Apply theme to document
+      if (state.theme) {
+        document.documentElement.setAttribute('data-theme', state.theme);
       }
       
       isInitialized.current = true;
-      dispatch({ type: ACTIONS.INIT_COMPLETE });
+      if (state.loading) {
+        dispatch({ type: ACTIONS.INIT_COMPLETE });
+      }
     }
   }, []); // Empty dependency array - runs only once
 
@@ -362,6 +439,12 @@ export const GlobalProvider = ({ children }) => {
   };
 
   const logout = () => {
+    // Clear localStorage explicitly
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    }
     dispatch({ type: ACTIONS.LOGOUT });
   };
 

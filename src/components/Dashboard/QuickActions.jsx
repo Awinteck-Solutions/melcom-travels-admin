@@ -3,13 +3,13 @@ import { IconPlane, IconUsers, IconChartBar, IconMessage } from '@tabler/icons-r
 
 const QuickActions = () => {
   const actions = [
-    {
-      title: 'New Flight Booking',
-      description: 'Create a new flight reservation',
-      icon: IconPlane,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50'
-    },
+    // {
+    //   title: 'New Flight Booking',
+    //   description: 'Create a new flight reservation',
+    //   icon: IconPlane,
+    //   color: 'text-blue-600',
+    //   bgColor: 'bg-blue-50'
+    // },
     {
       title: 'Add Admin User',
       description: 'Create new administrator account',

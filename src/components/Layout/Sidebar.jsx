@@ -13,58 +13,77 @@ import {
   IconHelp, 
   IconChartBar, 
   IconSettings,
-  IconChevronRight
+  IconChevronRight,
+  IconDashboardFilled,
+  IconDashboardOff,
+  IconLayoutDashboard,
+  IconLayoutSidebarLeftExpand,
+  IconBrandPlanetscale,
+  IconPlaneTilt,
+  IconPlaneDeparture,
+  IconBuildingSkyscraper,
+  IconBrandSuperhuman,
+  IconPlaneInflight,
+  IconCloudNetwork,
+  IconContract,
+  IconServerCog,
+  IconSignLeftFilled
 } from '@tabler/icons-react';
+import { Divider } from '@mantine/core';
 
 const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   const navigationItems = [
     {
-      title: 'Main',
+      title: 'Main Menu',
       items: [
-        { name: 'Dashboard', path: '/', icon: IconDashboard },
-        { name: 'Account Management', path: '/accounts', icon: IconUsers }
+        { name: 'Dashboard', path: '/', icon: IconLayoutDashboard },
+        { name: 'Flights', path: '/flights', icon: IconPlaneDeparture },
+        // { name: 'Hotels', path: '/hotels', icon: IconBuildingSkyscraper },
+        // { name: 'Rides', path: '/rides', icon: IconCar },
+       
       ]
     },
     {
-      title: 'Bookings',
+      title: 'People & Accounts',
       items: [
-        { name: 'Flights', path: '/flights', icon: IconPlane },
-        { name: 'Hotels', path: '/hotels', icon: IconBuilding },
-        { name: 'Rides', path: '/rides', icon: IconCar }
+        { name: 'Admin Management', path: '/accounts', icon: IconBrandSuperhuman },
+        { name: 'Users', path: '/users', icon: IconUsers },
       ]
     },
     {
-      title: 'Content',
+      title: 'Content & Communication',
       items: [
         { name: 'Blogs', path: '/blogs', icon: IconArticle },
-        { name: 'Users', path: '/users', icon: IconUser },
-        { name: 'Contact Us', path: '/contact', icon: IconMail },
-        { name: 'Legal', path: '/legal', icon: IconFileText },
+        { name: 'Flight Deals', path: '/flight-deals', icon: IconPlaneInflight },
+        { name: 'Country & Places', path: '/country-places', icon: IconCloudNetwork },
+        { name: 'Support Forms', path: '/support-forms', icon: IconMail },
+        { name: 'Contact Us', path: '/contact', icon: IconContract },
         { name: 'FAQs', path: '/faqs', icon: IconHelp }
       ]
     },
-    // {
-    //   title: 'Analytics',
-    //   items: [
-    //     { name: 'Reports', path: '/reports', icon: IconChartBar },
-    //     { name: 'Settings', path: '/settings', icon: IconSettings }
-    //   ]
-    // }
+    {
+      title: 'Legal & Compliance',
+      items: [
+        { name: 'Terms of Service', path: '/terms-of-service', icon: IconFileText },
+        { name: 'Privacy Policy', path: '/privacy-policy', icon: IconSignLeftFilled },
+      ]
+    }
   ];
 
   return (
-    <div className={`bg-gradient-to-r from-[#364A9C] to-[#131A36] border-r border-gray-200 h-full transition-all duration-300 ${
+    <div className={`bg-gradient-to-r to-[#364A9C] from-[#131A36] border-r border-gray-200 h-full transition-all duration-300 ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Logo */}
-      <div className="p-4l border-b border-white/20 bg-white border-r-2 border-r-[#364A9C]">
+      <div className="p-4l border-b border-white/20 border-r-2 border-r-[#364A9C]">
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'space-x-3'} rounded w-fit mx-auto`}>
-          <div className={`${isCollapsed ? 'w-10 h-10 m-1l ' : 'h-20 m-2'} flex items-center justify-center`}>
+          <div className={`${isCollapsed ? 'w-12l h-14 m-1l ' : 'h-18 m-2'} flex items-center justify-center`}>
             <img 
-              src="/logo.svg" 
+              src="/icon.svg" 
               alt="MELCOM Logo" 
-              className="w-full h-full object-contain"
+              className="w-fulll h-full object-contain"
             />
+            {!isCollapsed && <p className='text-gray-300 text-xl font-semibold'>Admin Portal</p>}
           </div>
         </div>
       </div>
@@ -74,10 +93,11 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
         {navigationItems.map((section, sectionIndex) => (
           <div key={sectionIndex}>
             {!isCollapsed && (
-              <h3 className="text-xs font-semibold text-white/70 uppercase tracking-wider mb-3">
+              <h3 className="text-xs font-semibold text-white/70 tracking-wider mb-3">
                 {section.title}
               </h3>
             )}
+          
             <ul className="space-y-1">
               {section.items.map((item, itemIndex) => {
                 const Icon = item.icon;
@@ -93,13 +113,19 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                         }`
                       }
                     >
-                      <Icon className="w-5 h-5 flex-shrink-0" />
+                      {/* <Icon className="w-5 h-5 flex-shrink-0" /> */}
+                      <span>
+                      <Icon icon={item.icon} />
+                      </span>
                       {!isCollapsed && <span>{item.name}</span>}
                     </NavLink>
                   </li>
                 );
               })}
             </ul>
+
+            {isCollapsed && <Divider className='bg-white w-full ml-2' orientation='horizontal' />}
+
           </div>
         ))}
       </nav>

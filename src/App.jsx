@@ -19,6 +19,9 @@ import Hotels from './pages/Hotels'
 import Rides from './pages/Rides'
 import Accounts from './pages/Accounts'
 import Blogs from './pages/Blogs'
+import FlightDeals from './pages/FlightDeals'
+import CountryPlaces from './pages/CountryPlaces'
+import SupportForms from './pages/SupportForms'
 import Users from './pages/Users'
 import Contact from './pages/Contact'
 import Legal from './pages/Legal'
@@ -84,6 +87,30 @@ function AnimatedRoutes() {
           <ProtectedRoute requiredPermissions={['manage_content', 'admin']}>
             <Layout>
               <Blogs />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        
+        <Route path='/flight-deals' element={
+          <ProtectedRoute requiredPermissions={['manage_content', 'admin']}>
+            <Layout>
+              <FlightDeals />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        
+        <Route path='/country-places' element={
+          <ProtectedRoute requiredPermissions={['manage_content', 'admin']}>
+            <Layout>
+              <CountryPlaces />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        
+        <Route path='/support-forms' element={
+          <ProtectedRoute requiredPermissions={['view_messages', 'manage_support']}>
+            <Layout>
+              <SupportForms />
             </Layout>
           </ProtectedRoute>
         } />
