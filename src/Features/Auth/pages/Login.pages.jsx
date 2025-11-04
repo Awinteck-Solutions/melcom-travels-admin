@@ -133,23 +133,17 @@ const LoginPage = () => {
     return (
         <Container>
             {/* Header */}
-            <Header />
-            <div className='relative'>
-                <div className="absolute md:-top-20 -top-12 left-0 w-full h-full">
-                    <img src="/contact-dots.svg" alt="stars" className="md:w-[400px] w-4/5 m-auto object-cover" />
-                </div>
+           
+            <div className='text-center mt-10'>
+            <img className='h-20 w-20 md:h-36 md:w-36 m-auto' src='/logo.svg' alt="MELCOM" />
             </div>
-
-            <div className="md:min-h-screen bg-white flex items-center justify-center">
+            <div className="md:min-h-screen bg-white flex justify-center">
                 <div className="w-full max-w-md">
                     {/* Login Card */}
                     <div className="md:px-8 px-4 mb-10">
                         {/* Header */}
                         <div className="text-center mb-8">
-                            <h1 className="text-3xl font-bold text-gray-800 mb-2">Login</h1>
-                            <p className="text-gray-600 text-sm">
-                                Manage your bookings with ease and enjoy members-only benefits.
-                            </p>
+                            <h1 className="text-3xl font-bold text-gray-800 mb-2">Admin Login</h1>
                         </div>
 
                         {/* Error Message */}
@@ -219,29 +213,7 @@ const LoginPage = () => {
                                 )}
                             </div>
 
-                            {/* Remember Me & Forgot Password */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="rememberMe"
-                                        checked={rememberMe}
-                                        onChange={(e) => setRememberMe(e.target.checked)}
-                                        className="h-4 w-4 text-[#364A9C] focus:ring-[#364A9C] border-gray-300 rounded"
-                                    />
-                                    <label htmlFor="rememberMe" className="ml-2 block text-sm text-gray-700">
-                                        Remember me
-                                    </label>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={handleForgotPassword}
-                                    className="text-sm text-gray-600 hover:text-[#364A9C] transition-colors"
-                                >
-                                    Forgot Password
-                                </button>
-                            </div>
-
+                          
                             {/* Login Button */}
                             <button
                                 type="submit"
@@ -251,20 +223,6 @@ const LoginPage = () => {
                                 {isLoading ? 'Logging in...' : 'Login with email'}
                             </button>
                         </form>
-
-                        {/* Sign Up Link */}
-                        <div className="text-center mt-6">
-                            <p className="text-sm text-gray-600">
-                                Don't have an account?{' '}
-                                <button
-                                    type="button"
-                                    onClick={() => navigate('/signup')}
-                                    className="text-[#364A9C] hover:text-blue-700 font-medium transition-colors"
-                                >
-                                    Sign up
-                                </button>
-                            </p>
-                        </div>
                     </div>
                 </div>
             </div>

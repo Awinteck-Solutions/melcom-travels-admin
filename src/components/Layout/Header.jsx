@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { IconMenu2, IconSearch, IconBell, IconUser, IconLogout, IconChevronDown, IconSettings } from '@tabler/icons-react';
+import { IconMenu2, IconSearch, IconBell, IconUser, IconLogout, IconChevronDown } from '@tabler/icons-react';
 import { useGlobalContext } from '../../context/GlobalContext';
 
 const Header = ({ toggleSidebar, user }) => {
@@ -180,34 +180,10 @@ const Header = ({ toggleSidebar, user }) => {
                   <p className="text-sm font-medium text-gray-900">{user?.name || user?.firstname || 'Admin User'}</p>
                   <p className="text-xs text-gray-500 truncate">{user?.email || 'admin@melcom.com'}</p>
                 </div>
-                
-                <button
-                  onClick={() => {
-                    navigate('/profile');
-                    setDropdownOpen(false);
-                  }}
-                  className="w-full flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                >
-                  <IconUser className="w-4 h-4" />
-                  <span>Profile</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    navigate('/settings');
-                    setDropdownOpen(false);
-                  }}
-                  className="w-full flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                >
-                  <IconSettings className="w-4 h-4" />
-                  <span>Settings</span>
-                </button>
-
-                <div className="border-t border-gray-200 my-2"></div>
 
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center space-x-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                  className="w-full flex items-center space-x-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors mt-2"
                 >
                   <IconLogout className="w-4 h-4" />
                   <span>Logout</span>

@@ -497,15 +497,12 @@ const CountryPlaces = () => {
       setError('');
       setSuccessMessage('');
 
-      const formDataToSend = new FormData();
-      formDataToSend.append('image', file);
-
-      const response = await uploadImage(formDataToSend, token);
+      const response = await uploadImage(file, token);
 
       if (response.status) {
         // Get the image URL from the response
         // The API might return the URL in different formats, adjust as needed
-        const imageUrl = response.data?.url || response.data?.imageUrl || response.data?.data?.url || response.data?.data?.imageUrl || response.data;
+        const imageUrl = response.data?.url || response.data?.imageUrl || response.data?.data?.url || response.data?.data?.imageUrl;
         
         if (imageUrl) {
           setFormData(prev => ({
