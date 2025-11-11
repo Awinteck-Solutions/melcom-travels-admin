@@ -32,7 +32,8 @@ const Header = ({ toggleSidebar, user }) => {
       case '/contact':
         return 'Contact Messages';
       case '/legal':
-        return 'Legal Documents';
+      case '/terms-of-service':
+        return 'Terms and Conditions';
       case '/faqs':
         return 'FAQ Management';
       case '/reports':
@@ -74,7 +75,8 @@ const Header = ({ toggleSidebar, user }) => {
       case '/contact':
         return 'Manage customer inquiries and support messages';
       case '/legal':
-        return 'Manage terms of service, privacy policy, and legal documents';
+      case '/terms-of-service':
+        return 'Manage terms and conditions document';
       case '/faqs':
         return 'Manage frequently asked questions and help content';
       case '/reports':
@@ -136,7 +138,7 @@ const Header = ({ toggleSidebar, user }) => {
         {/* Right side */}
         <div className="flex items-center space-x-4">
           {/* Search */}
-          <div className="relative">
+          <div className="relative md:block hidden">
             <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
@@ -145,13 +147,7 @@ const Header = ({ toggleSidebar, user }) => {
             />
           </div>
 
-          {/* Notifications */}
-          <button className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
-            <IconBell className="w-5 h-5 text-gray-600" />
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-              3
-            </span>
-          </button>
+         
 
           {/* User Profile Dropdown */}
           <div className="relative" ref={dropdownRef}>

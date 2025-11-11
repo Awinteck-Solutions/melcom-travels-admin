@@ -30,6 +30,7 @@ import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import Unauthorized from './pages/Unauthorized'
 import NotFound from './pages/NotFound'
+import PrivPolicy from './pages/test'
 
 // Component to handle page transitions
 function AnimatedRoutes() {
@@ -135,6 +136,22 @@ function AnimatedRoutes() {
           <ProtectedRoute requiredPermissions={['manage_content', 'admin']}>
             <Layout>
               <Legal />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        
+        <Route path='/terms-of-service' element={
+          <ProtectedRoute requiredPermissions={['manage_content', 'admin']}>
+            <Layout>
+              <Legal />
+            </Layout>
+          </ProtectedRoute>
+        } />
+        
+        <Route path='/privacy-policy' element={
+          <ProtectedRoute requiredPermissions={['manage_content', 'admin']}>
+            <Layout>
+              <PrivPolicy />
             </Layout>
           </ProtectedRoute>
         } />

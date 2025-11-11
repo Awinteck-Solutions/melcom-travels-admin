@@ -242,11 +242,122 @@ export const updateNotificationStatus = async ( statusData, authToken) => {
 };
 
 
-// faq get all faqs
+// ==================== FAQ SERVICES ====================
+
+/**
+ * Get all FAQs with pagination
+ * @param {number} page - Page number
+ * @param {number} limit - Items per page
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const getFAQs = async (page = 1, limit = 10, authToken) => {
+    try {
+        const response = await axios.get(authEndpoints.GET_FAQS(page, limit), {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'FAQs retrieved successfully',
+            data: response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Get all FAQs (legacy function for backward compatibility)
+ * @returns {Promise<Object>} API response
+ */
 export const getAllFAQs = async () => {
     try {
-        const response = await axios.get(authEndpoints.GET_ALL_FAQS);
+        const response = await axios.get(authEndpoints.GET_FAQS(1, 100));
         return handleApiResponse(response);
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Create a new FAQ
+ * @param {Object} faqData - FAQ data (question, answer, category, order, status)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const createFAQ = async (faqData, authToken) => {
+    try {
+        const response = await axios.post(authEndpoints.CREATE_FAQ, faqData, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'FAQ created successfully',
+            data: response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Update an existing FAQ
+ * @param {string} faqId - FAQ ID
+ * @param {Object} faqData - Updated FAQ data
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const updateFAQ = async (faqId, faqData, authToken) => {
+    try {
+        const response = await axios.put(authEndpoints.UPDATE_FAQ(faqId), faqData, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'FAQ updated successfully',
+            data: response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Delete an FAQ
+ * @param {string} faqId - FAQ ID
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const deleteFAQ = async (faqId, authToken) => {
+    try {
+        const response = await axios.delete(authEndpoints.DELETE_FAQ(faqId), {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'FAQ deleted successfully',
+            data: response.data
+        };
     } catch (error) {
         return handleApiError(error);
     }
@@ -741,11 +852,12 @@ export const deleteSpecialDealsCategory = async (categoryId, authToken) => {
  * @param {number} page - Page number (default: 1)
  * @param {number} limit - Items per page (default: 10)
  * @param {string} authToken - Authentication token
+ * @param {string} category - Category to filter by
  * @returns {Promise<Object>} API response
  */
-export const getCountryList = async (page = 1, limit = 10, authToken) => {
+export const getCountryList = async (page = 1, limit = 10, authToken, category = '') => {
     try {
-        const response = await axios.get(authEndpoints.GET_COUNTRY_LIST(page, limit), {
+        const response = await axios.get(authEndpoints.GET_COUNTRY_LIST(page, limit, category), {
             headers: {
                 'Authorization': `Bearer ${authToken}`,
                 'Accept': 'application/json'
@@ -1086,6 +1198,217 @@ export const updateContactInfo = async (contactData, authToken) => {
     }
 };
 
+// ==================== TERMS AND CONDITIONS SERVICES ====================
+
+/**
+ * Get terms and conditions
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const getTermsAndConditions = async (authToken) => {
+    try {
+        const response = await axios.get(authEndpoints.GET_TERMS_AND_CONDITIONS, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Terms and conditions retrieved successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Update terms and conditions
+ * @param {Object} termsData - Terms and conditions data (title, content)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const updateTermsAndConditions = async (termsData, authToken) => {
+    try {
+        const response = await axios.put(authEndpoints.UPDATE_TERMS_AND_CONDITIONS, termsData, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Terms and conditions updated successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+// ==================== PRIVACY POLICY SERVICES ====================
+
+/**
+ * Get privacy policy
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const getPrivacyPolicy = async (authToken) => {
+    try {
+        const response = await axios.get(authEndpoints.GET_PRIVACY_POLICY, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Privacy policy retrieved successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Update privacy policy
+ * @param {Object} privacyData - Privacy policy data (title, content)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const updatePrivacyPolicy = async (privacyData, authToken) => {
+    try {
+        const response = await axios.put(authEndpoints.UPDATE_PRIVACY_POLICY, privacyData, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Privacy policy updated successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+// ==================== INQUIRY TYPES SERVICES ====================
+
+/**
+ * Get all inquiry types
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const getInquiryTypes = async (authToken) => {
+    try {
+        const response = await axios.get(authEndpoints.GET_INQUIRY_TYPES, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        // API returns: { success, data: [inquiryTypes], message }
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Inquiry types retrieved successfully',
+            data: response.data.data || []
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Create an inquiry type
+ * @param {Object} inquiryTypeData - Inquiry type data (name, description, status)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const createInquiryType = async (inquiryTypeData, authToken) => {
+    try {
+        const response = await axios.post(authEndpoints.CREATE_INQUIRY_TYPE, inquiryTypeData, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Inquiry type created successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Update an inquiry type
+ * @param {string} inquiryTypeId - Inquiry type ID to update
+ * @param {Object} inquiryTypeData - Inquiry type data to update (name, description, status)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const updateInquiryType = async (inquiryTypeId, inquiryTypeData, authToken) => {
+    try {
+        const response = await axios.put(authEndpoints.UPDATE_INQUIRY_TYPE(inquiryTypeId), inquiryTypeData, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Inquiry type updated successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Delete an inquiry type
+ * @param {string} inquiryTypeId - Inquiry type ID to delete
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response
+ */
+export const deleteInquiryType = async (inquiryTypeId, authToken) => {
+    try {
+        const response = await axios.delete(authEndpoints.DELETE_INQUIRY_TYPE(inquiryTypeId), {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Inquiry type deleted successfully',
+            data: response.data.data || response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
 // ==================== USER MANAGEMENT SERVICES ====================
 
 /**
@@ -1215,6 +1538,144 @@ export const deleteUserImage = async (imageId, authToken) => {
             status: response.data.status || true,
             message: response.data.message || 'Image deleted successfully',
             data: response.data
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+// ==================== FLIGHT BOOKINGS / CHECKOUT SERVICES ====================
+
+/**
+ * Get all flight bookings/checkouts (Admin)
+ * @param {string} authToken - Authentication token
+ * @param {number} page - Page number (default: 1)
+ * @param {number} limit - Items per page (default: 10)
+ * @param {string} status - Filter by booking status (optional)
+ * @param {string} paymentStatus - Filter by payment status (optional)
+ * @param {string} startDate - Filter start date (optional, format: YYYY-MM-DD)
+ * @param {string} endDate - Filter end date (optional, format: YYYY-MM-DD)
+ * @returns {Promise<Object>} API response
+ */
+export const getAllCheckouts = async (authToken, page = 1, limit = 10, status = '', paymentStatus = '', startDate = '', endDate = '') => {
+    try {
+        const response = await axios.get(authEndpoints.GET_ALL_CHECKOUTS(page, limit, status, paymentStatus, startDate, endDate), {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        // API returns: { success, message, data: [checkouts], pagination: {...} }
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'All checkouts retrieved successfully',
+            data: response.data.data || [],
+            pagination: response.data.pagination || {}
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Get checkout analytics (Admin)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response with analytics data
+ */
+export const getCheckoutAnalytics = async (authToken) => {
+    try {
+        const response = await axios.get(authEndpoints.GET_CHECKOUT_ANALYTICS, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        // API returns: { success, message, data: { totalBookings, paidBookings, pendingBookings, revenue: { total, byCurrency, currency } } }
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Checkout analytics retrieved successfully',
+            data: response.data.data || {}
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Get dashboard overview analytics (Admin)
+ * @param {string} authToken - Authentication token
+ * @returns {Promise<Object>} API response with dashboard overview data
+ */
+export const getDashboardOverview = async (authToken) => {
+    try {
+        const response = await axios.get(authEndpoints.GET_DASHBOARD_OVERVIEW, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        // API returns: { success, message, data: { totalPaidBookings, totalUsers, revenue: { total, byCurrency, currency }, adminAccounts } }
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Dashboard overview analytics retrieved successfully',
+            data: response.data.data || {}
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Get user signups graph data (Admin)
+ * @param {string} authToken - Authentication token
+ * @param {string} startDate - Start date (optional, format: YYYY-MM-DD)
+ * @param {string} endDate - End date (optional, format: YYYY-MM-DD)
+ * @returns {Promise<Object>} API response with user signups graph data
+ */
+export const getUserSignupsGraph = async (authToken, startDate = '', endDate = '') => {
+    try {
+        const response = await axios.get(authEndpoints.GET_USER_SIGNUPS_GRAPH(startDate, endDate), {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        // API returns: { success, message, data: [{ count, year, month, monthLabel }] }
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'User signups graph data retrieved successfully',
+            data: response.data.data || []
+        };
+    } catch (error) {
+        return handleApiError(error);
+    }
+};
+
+/**
+ * Get checkout bookings graph data (Admin)
+ * @param {string} authToken - Authentication token
+ * @param {string} startDate - Start date (optional, format: YYYY-MM-DD)
+ * @param {string} endDate - End date (optional, format: YYYY-MM-DD)
+ * @returns {Promise<Object>} API response with checkout bookings graph data
+ */
+export const getCheckoutBookingsGraph = async (authToken, startDate = '', endDate = '') => {
+    try {
+        const response = await axios.get(authEndpoints.GET_CHECKOUT_BOOKINGS_GRAPH(startDate, endDate), {
+            headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Accept': 'application/json'
+            }
+        });
+        
+        // API returns: { success, message, data: [{ monthLabel, year, month, paid, pending, failed }] }
+        return {
+            status: response.data.success || true,
+            message: response.data.message || 'Checkout bookings graph data retrieved successfully',
+            data: response.data.data || []
         };
     } catch (error) {
         return handleApiError(error);

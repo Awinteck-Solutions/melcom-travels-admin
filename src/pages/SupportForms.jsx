@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { IconMail, IconSearch, IconEdit, IconTrash, IconLoader2, IconX, IconAlertTriangle } from '@tabler/icons-react';
+import { IconMail, IconSearch, IconEdit, IconTrash, IconLoader2, IconX, IconAlertTriangle, IconTag, IconPlus } from '@tabler/icons-react';
 import { useGlobalContext } from '../context/GlobalContext';
-import { getSupportForms, updateSupportForm, deleteSupportForm } from '../Features/Auth/services/auth.service';
+import { getSupportForms, updateSupportForm, deleteSupportForm, getInquiryTypes, createInquiryType, updateInquiryType, deleteInquiryType } from '../Features/Auth/services/auth.service';
 import { Badge } from '@mantine/core';
 
 const SupportForms = () => {
@@ -27,7 +27,20 @@ const SupportForms = () => {
     phone: '',
     subject: '',
     message: '',
-    inquiryType: ''
+    inquiryType: '',
+    status: 'NEW'
+  });
+  const [inquiryTypes, setInquiryTypes] = useState([]);
+  const [loadingInquiryTypes, setLoadingInquiryTypes] = useState(false);
+  const [inquiryTypeModal, setInquiryTypeModal] = useState({ isOpen: false, mode: 'add', inquiryType: null });
+  const [inquiryTypeDeleteModal, setInquiryTypeDeleteModal] = useState({ isOpen: false, inquiryType: null });
+  const [creatingInquiryType, setCreatingInquiryType] = useState(false);
+  const [updatingInquiryType, setUpdatingInquiryType] = useState(false);
+  const [deletingInquiryType, setDeletingInquiryType] = useState(false);
+  const [inquiryTypeFormData, setInquiryTypeFormData] = useState({
+    name: '',
+    description: '',
+    status: 'ACTIVE'
   });
 
   // Fetch support forms function
@@ -64,9 +77,31 @@ const SupportForms = () => {
     }
   }, [token]);
 
+  // Fetch inquiry types function
+  const fetchInquiryTypes = useCallback(async () => {
+    if (!token) return;
+
+    try {
+      setLoadingInquiryTypes(true);
+      const response = await getInquiryTypes(token);
+
+      if (response.status) {
+        const inquiryTypesData = response.data || [];
+        setInquiryTypes(Array.isArray(inquiryTypesData) ? inquiryTypesData : []);
+      } else {
+        console.error('Failed to fetch inquiry types:', response.message);
+      }
+    } catch (err) {
+      console.error('Error fetching inquiry types:', err);
+    } finally {
+      setLoadingInquiryTypes(false);
+    }
+  }, [token]);
+
   useEffect(() => {
     fetchSupportForms(pagination.page, pagination.limit);
-  }, [fetchSupportForms]);
+    fetchInquiryTypes();
+  }, [fetchSupportForms, fetchInquiryTypes]);
 
   // Handle page change
   const handlePageChange = (newPage) => {
@@ -81,7 +116,7 @@ const SupportForms = () => {
     const name = (form.name || '').toLowerCase();
     const email = (form.email || '').toLowerCase();
     const subject = (form.subject || '').toLowerCase();
-    const inquiryType = (form.inquiryType || '').toLowerCase();
+    const inquiryType = (form.inquiryType?.name || form.inquiryType || '').toLowerCase();
     
     return !searchTerm ||
       name.includes(searchLower) ||
@@ -112,10 +147,12 @@ const SupportForms = () => {
       phone: form.phone || '',
       subject: form.subject || '',
       message: form.message || '',
-      inquiryType: form.inquiryType || ''
+      inquiryType: form.inquiryType?.id || form.inquiryType?._id || form.inquiryType || '',
+      status: form.status || 'NEW'
     });
     setError('');
     setSuccessMessage('');
+    fetchInquiryTypes();
   };
 
   // Close edit modal
@@ -127,7 +164,8 @@ const SupportForms = () => {
       phone: '',
       subject: '',
       message: '',
-      inquiryType: ''
+      inquiryType: '',
+      status: 'NEW'
     });
   };
 
@@ -212,8 +250,135 @@ const SupportForms = () => {
     }
   };
 
+  // Inquiry Type Management Functions
+  const openInquiryTypeModal = (mode = 'add', inquiryType = null) => {
+    setInquiryTypeModal({ isOpen: true, mode, inquiryType });
+    setInquiryTypeFormData({
+      name: inquiryType?.name || '',
+      description: inquiryType?.description || '',
+      status: inquiryType?.status || 'ACTIVE'
+    });
+    setError('');
+    setSuccessMessage('');
+  };
+
+  const closeInquiryTypeModal = () => {
+    setInquiryTypeModal({ isOpen: false, mode: 'add', inquiryType: null });
+    setInquiryTypeFormData({
+      name: '',
+      description: '',
+      status: 'ACTIVE'
+    });
+  };
+
+  const openInquiryTypeDeleteModal = (inquiryType) => {
+    setInquiryTypeDeleteModal({ isOpen: true, inquiryType });
+    setError('');
+    setSuccessMessage('');
+  };
+
+  const closeInquiryTypeDeleteModal = () => {
+    setInquiryTypeDeleteModal({ isOpen: false, inquiryType: null });
+  };
+
+  const handleInquiryTypeFormChange = (e) => {
+    const { name, value } = e.target;
+    setInquiryTypeFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleCreateInquiryType = async (e) => {
+    e.preventDefault();
+    if (!token) return;
+
+    try {
+      setCreatingInquiryType(true);
+      setError('');
+      setSuccessMessage('');
+
+      if (!inquiryTypeFormData.name) {
+        setError('Inquiry type name is required');
+        setCreatingInquiryType(false);
+        return;
+      }
+
+      const response = await createInquiryType(inquiryTypeFormData, token);
+
+      if (response.status) {
+        setSuccessMessage(response.message || 'Inquiry type created successfully');
+        closeInquiryTypeModal();
+        await fetchInquiryTypes();
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } else {
+        setError(response.message || 'Failed to create inquiry type');
+      }
+    } catch (err) {
+      console.error('Error creating inquiry type:', err);
+      setError('An error occurred while creating the inquiry type');
+    } finally {
+      setCreatingInquiryType(false);
+    }
+  };
+
+  const handleUpdateInquiryType = async (e) => {
+    e.preventDefault();
+    if (!inquiryTypeModal.inquiryType || !token) return;
+
+    try {
+      setUpdatingInquiryType(true);
+      setError('');
+      setSuccessMessage('');
+
+      const inquiryTypeId = inquiryTypeModal.inquiryType.id || inquiryTypeModal.inquiryType._id;
+      const response = await updateInquiryType(inquiryTypeId, inquiryTypeFormData, token);
+
+      if (response.status) {
+        setSuccessMessage(response.message || 'Inquiry type updated successfully');
+        closeInquiryTypeModal();
+        await fetchInquiryTypes();
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } else {
+        setError(response.message || 'Failed to update inquiry type');
+      }
+    } catch (err) {
+      console.error('Error updating inquiry type:', err);
+      setError('An error occurred while updating the inquiry type');
+    } finally {
+      setUpdatingInquiryType(false);
+    }
+  };
+
+  const handleDeleteInquiryType = async () => {
+    if (!inquiryTypeDeleteModal.inquiryType || !token) return;
+
+    try {
+      setDeletingInquiryType(true);
+      setError('');
+      setSuccessMessage('');
+
+      const inquiryTypeId = inquiryTypeDeleteModal.inquiryType.id || inquiryTypeDeleteModal.inquiryType._id;
+      const response = await deleteInquiryType(inquiryTypeId, token);
+
+      if (response.status) {
+        setSuccessMessage(response.message || 'Inquiry type deleted successfully');
+        closeInquiryTypeDeleteModal();
+        await fetchInquiryTypes();
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } else {
+        setError(response.message || 'Failed to delete inquiry type');
+      }
+    } catch (err) {
+      console.error('Error deleting inquiry type:', err);
+      setError('An error occurred while deleting the inquiry type');
+    } finally {
+      setDeletingInquiryType(false);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mt-3">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -325,10 +490,15 @@ const SupportForms = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{form.inquiryType || 'N/A'}</div>
+                        <div className="text-sm text-gray-900">{form.inquiryType?.name || form.inquiryType || 'N/A'}</div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <Badge color={form.status === 'NEW' ? 'blue' : form.status === 'RESOLVED' ? 'green' : 'gray'}>
+                      <td className="px-6 text-center py-4 whitespace-nowrap">
+                        <Badge color={
+                          form.status === 'NEW' ? 'blue' : 
+                          form.status === 'IN_PROGRESS' ? 'yellow' : 
+                          form.status === 'RESOLVED' ? 'green' : 
+                          form.status === 'CLOSED' ? 'gray' : 'gray'
+                        }>
                           {form.status || 'N/A'}
                         </Badge>
                       </td>
@@ -477,14 +647,46 @@ const SupportForms = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Inquiry Type
                 </label>
-                <input
-                  type="text"
-                  name="inquiryType"
-                  value={formData.inquiryType}
+                <div className="flex items-center space-x-2">
+                  <select
+                    name="inquiryType"
+                    value={formData.inquiryType}
+                    onChange={handleFormChange}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">Select an inquiry type</option>
+                    {inquiryTypes.map((type) => (
+                      <option key={type.id || type._id} value={type.id || type._id}>
+                        {type.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => openInquiryTypeModal('add')}
+                    className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+                    title="Manage Inquiry Types"
+                  >
+                    <IconTag className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Status <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="status"
+                  value={formData.status}
                   onChange={handleFormChange}
-                  placeholder="Enter inquiry type"
+                  required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
+                >
+                  <option value="NEW">NEW</option>
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="RESOLVED">RESOLVED</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
               </div>
               <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
                 <button
@@ -533,6 +735,180 @@ const SupportForms = () => {
               >
                 {deleting && <IconLoader2 className="w-4 h-4 animate-spin" />}
                 <span>{deleting ? 'Deleting...' : 'Delete'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inquiry Type Management Section */}
+      <div className="mt-12 bg-white rounded-lg border border-gray-200 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <IconTag className="w-6 h-6" />
+              Inquiry Type Management
+            </h2>
+            <p className="text-gray-600 mt-1">Manage inquiry types for support forms</p>
+          </div>
+          <button
+            onClick={() => openInquiryTypeModal('add')}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <IconPlus className="w-5 h-5" />
+            <span>New Inquiry Type</span>
+          </button>
+        </div>
+
+        {loadingInquiryTypes ? (
+          <div className="flex items-center justify-center py-8">
+            <IconLoader2 className="w-6 h-6 text-blue-600 animate-spin" />
+            <span className="ml-3 text-gray-600">Loading inquiry types...</span>
+          </div>
+        ) : inquiryTypes.length === 0 ? (
+          <div className="text-center py-8">
+            <IconTag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+            <p className="text-gray-500">No inquiry types found. Create your first inquiry type.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {inquiryTypes.map((inquiryType) => (
+              <div key={inquiryType.id || inquiryType._id} className="bg-gray-50 rounded-lg border border-gray-200 p-4 flex items-start justify-between">
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900">{inquiryType.name}</h3>
+                  {inquiryType.description && (
+                    <p className="text-sm text-gray-600 mt-1">{inquiryType.description}</p>
+                  )}
+                  <Badge color={inquiryType.status === 'ACTIVE' ? 'green' : 'gray'} className="mt-2">
+                    {inquiryType.status || 'N/A'}
+                  </Badge>
+                </div>
+                <div className="flex items-center space-x-2 ml-4">
+                  <button
+                    onClick={() => openInquiryTypeModal('edit', inquiryType)}
+                    className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    title="Edit"
+                  >
+                    <IconEdit className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => openInquiryTypeDeleteModal(inquiryType)}
+                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Delete"
+                  >
+                    <IconTrash className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Inquiry Type Modal */}
+      {inquiryTypeModal.isOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">
+                {inquiryTypeModal.mode === 'add' ? 'Add' : 'Edit'} Inquiry Type
+              </h2>
+              <button
+                onClick={closeInquiryTypeModal}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <IconX className="w-6 h-6" />
+              </button>
+            </div>
+            <form onSubmit={inquiryTypeModal.mode === 'add' ? handleCreateInquiryType : handleUpdateInquiryType} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  value={inquiryTypeFormData.name}
+                  onChange={handleInquiryTypeFormChange}
+                  required
+                  placeholder="Enter inquiry type name"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Description
+                </label>
+                <textarea
+                  name="description"
+                  value={inquiryTypeFormData.description}
+                  onChange={handleInquiryTypeFormChange}
+                  rows={3}
+                  placeholder="Enter description"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Status
+                </label>
+                <select
+                  name="status"
+                  value={inquiryTypeFormData.status}
+                  onChange={handleInquiryTypeFormChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="ACTIVE">Active</option>
+                  <option value="INACTIVE">Inactive</option>
+                </select>
+              </div>
+              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
+                <button
+                  type="button"
+                  onClick={closeInquiryTypeModal}
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={inquiryTypeModal.mode === 'add' ? creatingInquiryType : updatingInquiryType}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                >
+                  {(inquiryTypeModal.mode === 'add' ? creatingInquiryType : updatingInquiryType) && <IconLoader2 className="w-4 h-4 animate-spin" />}
+                  <span>{inquiryTypeModal.mode === 'add' ? (creatingInquiryType ? 'Creating...' : 'Create') : (updatingInquiryType ? 'Updating...' : 'Update')}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Inquiry Type Delete Modal */}
+      {inquiryTypeDeleteModal.isOpen && inquiryTypeDeleteModal.inquiryType && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-6">
+            <div className="flex items-center space-x-3 mb-4">
+              <IconAlertTriangle className="w-8 h-8 text-red-600" />
+              <h2 className="text-xl font-bold text-gray-900">Delete Inquiry Type</h2>
+            </div>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete <strong>{inquiryTypeDeleteModal.inquiryType.name}</strong>? This action cannot be undone.
+            </p>
+            <div className="flex items-center justify-end space-x-3">
+              <button
+                onClick={closeInquiryTypeDeleteModal}
+                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteInquiryType}
+                disabled={deletingInquiryType}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+              >
+                {deletingInquiryType && <IconLoader2 className="w-4 h-4 animate-spin" />}
+                <span>{deletingInquiryType ? 'Deleting...' : 'Delete'}</span>
               </button>
             </div>
           </div>

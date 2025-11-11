@@ -14,6 +14,7 @@ export { default as Users } from './Users';
 export { default as Blogs } from './Blogs';
 export { default as Contact } from './Contact';
 export { default as Legal } from './Legal';
+export { default as PrivacyPolicy } from './PrivacyPolicy';
 export { default as FAQs } from './FAQs';
 
 // Analytics & Settings

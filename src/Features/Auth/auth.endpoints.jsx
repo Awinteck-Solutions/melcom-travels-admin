@@ -15,7 +15,10 @@ export const authEndpoints = {
     NOTIFICATION_ALERT_BY_ID: (id) => `${BASEURL}/auth/notification-alerts/${id}`,
 
     // FAQs Endpoints
-    GET_ALL_FAQS: `${BASEURL}/faqs`,
+    GET_FAQS: (page = 1, limit = 10) => `${BASEURL}/faqs/admin?page=${page}&limit=${limit}`,
+    CREATE_FAQ: `${BASEURL}/faqs`,
+    UPDATE_FAQ: (faqId) => `${BASEURL}/faqs/${faqId}`,
+    DELETE_FAQ: (faqId) => `${BASEURL}/faqs/${faqId}`,
     
     // Blog Management Endpoints
     GET_BLOGS: `${BASEURL}/blogs-admin`,
@@ -53,7 +56,7 @@ export const authEndpoints = {
     DELETE_SPECIAL_DEALS_CATEGORY: (categoryId) => `${BASEURL}/special-deals-categories/${categoryId}`,
     
     // Country & Places Endpoints
-    GET_COUNTRY_LIST: (page = 1, limit = 10) => `${BASEURL}/country-list?page=${page}&limit=${limit}`,
+    GET_COUNTRY_LIST: (page = 1, limit = 10, category = '') => `${BASEURL}/country-list?page=${page}&limit=${limit}&category=${category}`,
     CREATE_COUNTRY_LIST: `${BASEURL}/country-list`,
     UPDATE_COUNTRY_LIST: (countryId) => `${BASEURL}/country-list/${countryId}`,
     DELETE_COUNTRY_LIST: (countryId) => `${BASEURL}/country-list/${countryId}`,
@@ -73,5 +76,46 @@ export const authEndpoints = {
     GET_CONTACT_INFO: `${BASEURL}/contact-info`,
     UPDATE_CONTACT_INFO: `${BASEURL}/contact-info`,
     
+    // Inquiry Types Endpoints
+    GET_INQUIRY_TYPES: `${BASEURL}/inquiry-types/admin`,
+    CREATE_INQUIRY_TYPE: `${BASEURL}/inquiry-types`,
+    UPDATE_INQUIRY_TYPE: (inquiryTypeId) => `${BASEURL}/inquiry-types/${inquiryTypeId}`,
+    DELETE_INQUIRY_TYPE: (inquiryTypeId) => `${BASEURL}/inquiry-types/${inquiryTypeId}`,
+    
+    // Terms and Conditions Endpoints
+    GET_TERMS_AND_CONDITIONS: `${BASEURL}/terms-and-conditions`,
+    UPDATE_TERMS_AND_CONDITIONS: `${BASEURL}/terms-and-conditions`,
+    
+    // Privacy Policy Endpoints
+    GET_PRIVACY_POLICY: `${BASEURL}/privacy-policy`,
+    UPDATE_PRIVACY_POLICY: `${BASEURL}/privacy-policy`,
+    
+    // Flight Bookings / Checkout Endpoints
+    GET_ALL_CHECKOUTS: (page = 1, limit = 10, status = '', paymentStatus = '', startDate = '', endDate = '') => {
+        let url = `${BASEURL}/api/checkout/admin/all?page=${page}&limit=${limit}`;
+        if (status) url += `&status=${status}`;
+        if (paymentStatus) url += `&paymentStatus=${paymentStatus}`;
+        if (startDate) url += `&startDate=${startDate}`;
+        if (endDate) url += `&endDate=${endDate}`;
+        return url;
+    },
+    GET_CHECKOUT_ANALYTICS: `${BASEURL}/api/checkout/admin/analytics`,
+    GET_DASHBOARD_OVERVIEW: `${BASEURL}/dashboard-overview`,
+    GET_USER_SIGNUPS_GRAPH: (startDate = '', endDate = '') => {
+        let url = `${BASEURL}/graph/user-signups`;
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        if (params.toString()) url += `?${params.toString()}`;
+        return url;
+    },
+    GET_CHECKOUT_BOOKINGS_GRAPH: (startDate = '', endDate = '') => {
+        let url = `${BASEURL}/graph/checkout-bookings`;
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        if (params.toString()) url += `?${params.toString()}`;
+        return url;
+    },
     
 }

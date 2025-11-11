@@ -71,11 +71,11 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
   ];
 
   return (
-    <div className={`bg-gradient-to-r to-[#364A9C] from-[#131A36] border-r border-gray-200 h-full transition-all duration-300 ${
+    <div className={`bg-gradient-to-r to-[#364A9C] from-[#131A36] border-r border-gray-200 h-full flex flex-col transition-all duration-300 ${
       isCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Logo */}
-      <div className="p-4l border-b border-white/20 border-r-2 border-r-[#364A9C]">
+      <div className="p-4l border-b border-white/20 border-r-2 border-r-[#364A9C] flex-shrink-0">
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'space-x-3'} rounded w-fit mx-auto`}>
           <div className={`${isCollapsed ? 'w-12l h-14 m-1l ' : 'h-18 m-2'} flex items-center justify-center`}>
             <img 
@@ -89,7 +89,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
       </div>
 
       {/* Navigation */}
-      <nav className="p-4 space-y-6">
+      <nav className="p-4 space-y-6 overflow-y-auto flex-1">
         {navigationItems.map((section, sectionIndex) => (
           <div key={sectionIndex}>
             {!isCollapsed && (
